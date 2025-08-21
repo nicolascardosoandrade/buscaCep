@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Importa fonte profissional */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #f0f2f5;
+    padding: 20px;
+    color: #333;
+}
+
+.conteudo {
+    max-width: 500px;
+    margin: 0 auto;
+    background-color: #fff;
+    padding: 32px 28px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease-in-out;
+}
+
+h1 {
+    text-align: center;
+    font-size: 26px;
+    margin-bottom: 24px;
+    color: #222;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+label {
+    font-weight: 600;
+    font-size: 15px;
+    color: #555;
+}
+
+input[type="text"] {
+    padding: 12px 14px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #fafafa;
+    transition: border 0.3s;
+}
+
+input[type="text"]:focus {
+    border-color: #4CAF50;
+    background-color: #fff;
+    outline: none;
+}
+
+button {
+    padding: 12px 14px;
+    font-size: 16px;
+    background-color: #4CAF50;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #43a047;
+}
+
+#resultado {
+    margin-top: 28px;
+    font-size: 16px;
+    color: #333;
+    background-color: #f9f9f9;
+    border-left: 4px solid #4CAF50;
+    padding: 16px;
+    border-radius: 8px;
+}
+
+#resultado p {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+/* Mobile Responsivo */
+@media (max-width: 480px) {
+    .conteudo {
+        padding: 24px 20px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    input[type="text"], button {
+        font-size: 15px;
+        padding: 10px 12px;
+    }
+
+    #resultado {
+        font-size: 15px;
+    }
+}
+
+    </style>
+    <title>BUSCAcep</title>
+    <div class="conteudo">
+        <h1>BUSCAcep</h1>
+        <form id="cepForm">
+            <label for="cepInput">Digite o CEP:</label>
+            <input type="text" id="cepInput" name="cepInput" required pattern="\d{5}-?\d{3}" placeholder="Ex: 12345-678">
+            <button type="submit">Buscar</button>
+        </form>
+        <div id="resultado"></div>
+        <script>
+    document.getElementById('cepForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    limparResultado();
+
+    const cep = document.getElementById('cepInput').value.replace(/\D/g, '');
+
+    if (cep.length !== 8) {
+        mostrarErro('Por favor, digite um CEP válido com 8 dígitos.');
+        return;
+    }
+
+    try {
+        const response = await fetch(`http://localhost:3000/api/cep/${cep}`);
+        if (!response.ok) throw new Error('CEP não encontrado');
+        const dados = await response.json();
+        preencherResultado(dados);
+    } catch (error) {
+        mostrarErro('Erro ao buscar o CEP. Verifique e tente novamente.');
+    }
+});
+
+function limparResultado() {
+    document.getElementById('resultado').innerHTML = '';
+}
+
+function preencherResultado(dados) {
+    const resultadoDiv = document.getElementById('resultado');
+    if (!dados.erro) {
+        resultadoDiv.innerHTML = `
+            <p><strong>CEP:</strong> ${dados.cep}</p>
+            <p><strong>Logradouro:</strong> ${dados.logradouro || 'Não informado'}</p>
+            <p><strong>Bairro:</strong> ${dados.bairro || 'Não informado'}</p>
+            <p><strong>Cidade:</strong> ${dados.localidade || 'Não informado'}</p>
+            <p><strong>Estado:</strong> ${dados.uf || 'Não informado'}</p>
+        `;
+    } else {
+        mostrarErro('CEP não encontrado.');
+    }
+}
+
+function mostrarErro(mensagem) {
+    const resultadoDiv = document.getElementById('resultado');
+    resultadoDiv.innerHTML = `<p style="color:#d32f2f; font-weight:600;">${mensagem}</p>`;
+}
+
+</script>
+
+    </div>
+</head>
+<body>
+    
+</body>
+</html>
